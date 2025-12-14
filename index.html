@@ -84,92 +84,172 @@
         <p>Earned Points: ৳<span id="earned-points">0.00</span></p>
         
         <button id="watch-ad-btn">Watch Ad</button>
-        <button id="join-btn" >Join Now</button>
-        <button id="withdraw-btn">Withdraw</button>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ad Watching Mini App</title>
 
-        <div id="withdraw-section" class="withdraw-section hidden">
-            <h3>Withdraw Funds</h3>
-            <input type="number" id="withdraw-amount" placeholder="Enter Amount" ">
-            <select id="payment-method">
-                <option value="Manual">Manual</option>
-                <option value="Bkash">Bkash</option>
-                <option value="Nagad">Nagad</option>
-            </select>
-            <input type="text" id="phone-number" placeholder="Enter Your Number">
-            <input type="text" id="telegram-username" placeholder="Your Telegram Username">
-            <button id="submit-withdraw">Submit</button>
-        </div>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #121212;
+    color: #fff;
+    text-align: center;
+    margin: 0;
+}
+.container {
+    max-width: 400px;
+    margin: 40px auto;
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 10px;
+}
+h1 { font-size: 18px; }
+h2 { font-size: 14px; }
+
+.progress-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: conic-gradient(#4caf50 0%, #444 0%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: auto;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+button {
+    background: #4caf50;
+    color: #fff;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    margin: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #388e3c;
+}
+
+.hidden { display: none; }
+
+.withdraw-section {
+    background: #252525;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+input, select {
+    width: 90%;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+    border: none;
+    background: #333;
+    color: #fff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Ad Watching App</h1>
+    <h2>সর্বনিম্ন উইথড্র ৳50</h2>
+
+    <div class="progress-circle" id="progress">0%</div>
+
+    <p>Watched Ads: <span id="ads">0</span></p>
+    <p>Earned: ৳<span id="balance">0.00</span></p>
+
+    <button onclick="watchAd()">Watch Ad</button>
+    <button onclick="toggleWithdraw()">Withdraw</button>
+    <button onclick="join()">Join Now</button>
+
+    <div id="withdrawBox" class="withdraw-section hidden">
+        <input type="number" id="amount" placeholder="Withdraw Amount">
+        <select id="method">
+            <option>Bkash</option>
+            <option>Nagad</option>
+            <option>Manual</option>
+        </select>
+        <input type="text" id="phone" placeholder="Phone Number">
+        <input type="text" id="username" placeholder="Telegram Username">
+        <button onclick="withdraw()">Submit</button>
     </div>
+</div>
 
-    <script>
-        let watchedAds = parseInt(localStorage.getItem('watchedAds') || 0);
-        let earnedPoints = parseFloat(localStorage.getItem('earnedPoints') || 0.00);
-        
-        document.getElementById('watched-ads').textContent = watchedAds;
-        document.getElementById('earned-points').textContent = earnedPoints.toFixed(2);
-        updateProgressBar();
+<!-- MONETAG SDK (IMPORTANT) -->
+<script src="//libtl.com/sdk.js"
+        data-zone="10325146"
+        data-sdk="show_10325146"></script>
 
-        document.getElementById('watch-ad-btn').addEventListener('click', watchAd);
-        document.getElementById('withdraw-btn').addEventListener('click', toggleWithdraw);
-        document.getElementById('submit-withdraw').addEventListener('click', withdrawPoints);
-        document.getElementById('join-btn').addEventListener('click', function () {
-                window.location.href = "https://t.me/+ieyJmOyNttQ5ZTRl";
-            });
+<script>
+let ads = parseInt(localStorage.getItem("ads") || 0);
+let balance = parseFloat(localStorage.getItem("balance") || 0);
 
+updateUI();
 
-        function watchAd() {
-            if (typeof show_3149487 === 'function') {
-                show_3149487().then(() => {
-                    watchedAds++;
-                    earnedPoints += 0.02;
-                    localStorage.setItem('watchedAds', watchedAds);
-                    localStorage.setItem('earnedPoints', earnedPoints.toFixed(2));
-                    document.getElementById('watched-ads').textContent = watchedAds;
-                    document.getElementById('earned-points').textContent = earnedPoints.toFixed(2);
-                    updateProgressBar();
-                }).catch(err => console.error("Ad failed to load", err));
-            } else {
-                console.warn("Ad function is not available.");
-            }
-        }
+function watchAd() {
+    if (typeof show_10325146 !== "function") {
+        alert("Ad loading... wait 2 seconds");
+        return;
+    }
 
-        function updateProgressBar() {
-            const progress = (watchedAds % 20) * 5;
-            document.getElementById('progress-circle').style.background = `conic-gradient(#4caf50 ${progress}%, #444 ${progress}%)`;
-            document.getElementById('progress-circle').textContent = `${progress}%`;
-        }
+    show_10325146()
+    .then(() => {
+        ads++;
+        balance += 0.02;
 
-        function toggleWithdraw() {
-            document.getElementById('withdraw-section').classList.toggle('hidden');
-        }
+        localStorage.setItem("ads", ads);
+        localStorage.setItem("balance", balance.toFixed(2));
 
-        function withdrawPoints() {
-            const amount = parseFloat(document.getElementById('withdraw-amount').value);
-            const method = document.getElementById('payment-method').value;
-            const phone = document.getElementById('phone-number').value;
+        updateUI();
+    })
+    .catch(() => {
+        alert("Ad skipped or failed");
+    });
+}
 
-            if (amount < 50 || amount > earnedPoints) {
-                alert('Invalid withdrawal amount.');
-                return;
-            }
+function updateUI() {
+    document.getElementById("ads").innerText = ads;
+    document.getElementById("balance").innerText = balance.toFixed(2);
 
-            earnedPoints -= amount;
-            localStorage.setItem('earnedPoints', earnedPoints.toFixed(2));
-            document.getElementById('earned-points').textContent = earnedPoints.toFixed(2);
+    let progress = (ads % 20) * 5;
+    document.getElementById("progress").style.background =
+        `conic-gradient(#4caf50 ${progress}%, #444 ${progress}%)`;
+    document.getElementById("progress").innerText = progress + "%";
+}
 
-            const message = `Withdrawal Request:\nAmount: ${amount} BDT\nMethod: ${method}\nPhone: ${phone}`;
-            sendTelegramMessage(message);
-        }
+function toggleWithdraw() {
+    document.getElementById("withdrawBox").classList.toggle("hidden");
+}
 
-        function sendTelegramMessage(msg) {
-            const botToken = "8403983049:AAEShZOjOAds7EvXxtxdZc2SwZTeV0k0xsY";
-            const chatId = "";
-            fetch(`https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(msg)}`)
-                .then(response => response.json())
-                .then(data => console.log('Message sent to admin'))
-                .catch(error => console.error('Error:', error));
-        }
-    </script>
-     <script src='//libtl.com/sdk.js' data-zone='10325146' data-sdk='show_10325146'></script>
+function withdraw() {
+    let amount = parseFloat(document.getElementById("amount").value);
+
+    if (amount < 50 || amount > balance) {
+        alert("Invalid amount");
+        return;
+    }
+
+    balance -= amount;
+    localStorage.setItem("balance", balance.toFixed(2));
+    updateUI();
+
+    alert("Withdraw request sent!");
+}
+
+function join() {
+    window.location.href = "https://t.me/+ieyJmOyNttQ5ZTRl";
+}
+</script>
+
 </body>
-  </html>
+            </html>
